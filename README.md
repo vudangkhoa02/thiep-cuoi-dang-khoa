@@ -1,12 +1,12 @@
 # Thiệp cưới nhà trai · Đăng Khoa & Bích Thương
 
-Trang tĩnh, mở `index.html` bằng Chrome là xem được. Tên miền: `groom.dangkhoabichthuong.com` (đã ghi trong `CNAME`).
+Trang tĩnh, mở `index.html` bằng Chrome là xem được. Tên miền: `groom.dangkhoabichthuong.online` (đã ghi trong `CNAME`).
 
 ## Hai nhóm khách, một trang
 | Nhóm | Link | Giờ |
 |---|---|---|
-| Đồng nghiệp (mặc định) | `https://groom.dangkhoabichthuong.com/?nhom=dong-nghiep` | 11:00 Thứ Bảy 23/01/2027 (16 tháng Chạp) |
-| Bạn cấp 2, cấp 3 | `https://groom.dangkhoabichthuong.com/?nhom=ban-hoc` | 18:00 Thứ Sáu 22/01/2027 (15 tháng Chạp) |
+| Đồng nghiệp (mặc định) | `https://groom.dangkhoabichthuong.online/?nhom=dong-nghiep` | 11:00 Thứ Bảy 23/01/2027 (16 tháng Chạp) |
+| Bạn cấp 2, cấp 3 | `https://groom.dangkhoabichthuong.online/?nhom=ban-hoc` | 18:00 Thứ Sáu 22/01/2027 (15 tháng Chạp) |
 
 Giờ, ngày, ngày âm, đếm ngược, nút lịch Google đều đổi theo `?nhom=`. Dữ liệu từng nhóm nằm trong `GROUPS` ở đầu phần `<script>`.
 
