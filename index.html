@@ -986,7 +986,7 @@ html.lenis,html.lenis body{height:auto}
     later(function(){env.classList.add('rise')},1450);
     later(function(){intro.classList.add('burst');burstFx()},1750);
     later(function(){fit();env.classList.add('view')},2450);
-    later(function(){if(isWide()){book.classList.add('openc');fit()}state='view';ui()},3250);
+    later(function(){book.classList.add('openc');fit();state='view';ui()},3250);
   }
   function turn(){if(state!=='view')return;book.classList.toggle('openc');fit();ui()}
   function reset(){
