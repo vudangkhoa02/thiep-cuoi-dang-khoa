@@ -1008,6 +1008,7 @@ html.lenis,html.lenis body{height:auto}
   function openAll(){
     if(state!=='closed')return;
     if(!started){started=true;snd.hidden=false;playM()}
+    logEv('Mở phong bì');
     state='opening';ui();setRot(0,0);
     env.classList.add('flipped');
     later(function(){env.classList.add('open')},850);
@@ -1123,6 +1124,38 @@ html.lenis,html.lenis body{height:auto}
     return clean(t).replace(/ $/,'');
   }
   setGuest(fromUrl());gIn.value=guest;
+
+  /* ================= THỐNG KÊ =================
+     CF_TOKEN: token Cloudflare Web Analytics (thống kê tổng lượt xem).
+     LOG_URL : link Web App của Google Apps Script (ghi từng lượt mở thiệp vào Google Sheet).
+     Để trống thì không gửi gì. Thêm ?nolog=1 vào link một lần trên máy của mình để máy đó không bị tính. */
+  var CF_TOKEN='';
+  var LOG_URL='';
+  var logGuest=fromUrl(),noLog=false,devId='',devN=0;
+  try{
+    var nq=new URLSearchParams(location.search).get('nolog');
+    if(nq==='1')localStorage.setItem('nolog','1');else if(nq==='0')localStorage.removeItem('nolog');
+    noLog=localStorage.getItem('nolog')==='1';
+    devId=localStorage.getItem('vid')||'';if(!devId){devId=Math.random().toString(36).slice(2,10);localStorage.setItem('vid',devId)}
+    devN=(+localStorage.getItem('opens')||0)+1;localStorage.setItem('opens',devN);
+  }catch(e){}
+  if(!/^https?:$/.test(location.protocol)||/^(localhost|127\.|192\.168\.|$)/.test(location.hostname))noLog=true;
+  function devName(){
+    var u=navigator.userAgent,d=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Macintosh/.test(u)?'Mac':'Khác';
+    var a=/Zalo/i.test(u)?'Zalo':/FBAN|FBAV|FB_IAB|Messenger/i.test(u)?'Facebook/Messenger':/Instagram/i.test(u)?'Instagram':/CriOS|Chrome/.test(u)?'Chrome':/Safari/.test(u)?'Safari':/Firefox|FxiOS/.test(u)?'Firefox':'';
+    return d+(a?' · '+a:'');
+  }
+  function logEv(ev){
+    if(noLog||!LOG_URL)return;
+    var G=GROUPS[grp]||{};
+    try{fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({site:'nha-trai',nhom:G.label||grp,ten:logGuest,ev:ev,lan:devN,dev:devName(),vid:devId})})}catch(e){}
+  }
+  if(CF_TOKEN&&!noLog){var cfs=document.createElement('script');cfs.defer=true;cfs.src='https://static.cloudflareinsights.com/beacon.min.js';
+    cfs.setAttribute('data-cf-beacon',JSON.stringify({token:CF_TOKEN}));document.head.appendChild(cfs)}
+  logEv('Mở link');
+  [].forEach.call(document.querySelectorAll('a[href*="maps.app.goo.gl"]'),function(a){a.addEventListener('click',function(){logEv('Chỉ đường')})});
+  [].forEach.call(document.querySelectorAll('[data-rsvp] a,a[data-rsvp],#rsvpBar'),function(a){a.addEventListener('click',function(){logEv('Bấm xác nhận tham dự')})});
   addEventListener('hashchange',function(){var t=fromUrl();if(t!==guest.replace(/ $/,'')){setGuest(t);gIn.value=guest}});
   gIn.addEventListener('input',function(){
     setGuest(gIn.value);npMsg.textContent='';var shown=guest.replace(/ $/,'');
@@ -1201,7 +1234,7 @@ html.lenis,html.lenis body{height:auto}
 
   /* ================= hộp quà: mã QR ================= */
   var qr=$('qr'),qrLast=null;
-  function openQr(){qrLast=document.activeElement;qr.hidden=false;$('qrMsg').textContent='';requestAnimationFrame(function(){requestAnimationFrame(function(){qr.classList.add('on')})});if(lenis)lenis.stop();$('qrClose').focus()}
+  function openQr(){logEv('Xem QR mừng cưới');qrLast=document.activeElement;qr.hidden=false;$('qrMsg').textContent='';requestAnimationFrame(function(){requestAnimationFrame(function(){qr.classList.add('on')})});if(lenis)lenis.stop();$('qrClose').focus()}
   function closeQr(){qr.classList.remove('on');if(lenis)lenis.start();setTimeout(function(){qr.hidden=true},reduce?0:300);if(qrLast&&qrLast.focus){try{qrLast.focus()}catch(e){}}}
   $('giftBtn').addEventListener('click',openQr);
   $('qrClose').addEventListener('click',closeQr);
