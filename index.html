@@ -52,7 +52,7 @@ html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
 
 /* ================= CẢNH 1: PHONG BÌ ================= */
-.intro{position:sticky;top:0;z-index:0;height:100vh;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none}
+.intro{position:sticky;top:0;z-index:0;height:100vh;height:100svh;overflow:hidden;user-select:none;-webkit-user-select:none}
 .intro-in{position:absolute;inset:0;transform-origin:50% 40%;will-change:transform}
 .intro-in::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 120%,rgba(95,125,90,.16),transparent 60%)}
 .stage{position:absolute;inset:0;display:grid;place-items:center;cursor:pointer;z-index:2;outline:none}
@@ -239,7 +239,7 @@ html.lenis,html.lenis body{height:auto}
 
 /* --- HERO: vòng ảnh 3D --- */
 .hero{height:210vh;background:linear-gradient(180deg,var(--green-900) 0,#34503d 62%,var(--paper) 100%);color:#fff}
-.hero .stick{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;
+.hero .stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;
   padding:clamp(60px,9vh,96px) 0 clamp(84px,13vh,120px)}
 .names{position:relative;z-index:3;flex:none;text-align:center;pointer-events:none;padding:0 var(--gr) 0 var(--gl)}
 .names .eyebrow{color:var(--sage);margin-bottom:.35em}
@@ -452,6 +452,12 @@ html.lenis,html.lenis body{height:auto}
 .cvb .ad{font:400 3.2em/1.5 var(--sans);color:var(--ink-soft)}
 .cvb .tm{font:400 5.6em/1.3 var(--serif);color:var(--green-700);margin:1.1em 0 .45em;white-space:nowrap}
 .cvb .ln2{font:400 3em/1.5 var(--display);letter-spacing:.06em;color:var(--ink-soft);text-transform:uppercase}
+
+/* màn hình cảm ứng: nút nổi dùng nền đặc thay kính mờ cho cuộn mượt */
+@media (hover:none){
+  .snd,.namebtn,.calmbtn,.bar button{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .snd,.namebtn,.calmbtn{background:rgba(36,53,42,.82)}
+}
 
 /* nút xác nhận tham dự */
 .rsvp-row{justify-content:center;margin-top:30px}
@@ -840,10 +846,13 @@ html.lenis,html.lenis body{height:auto}
     cb.addEventListener('click',function(){try{localStorage.setItem('calm',reduce?'0':'1')}catch(e){}location.reload()});
   }
   var hasG=!!(window.gsap&&window.ScrollTrigger)&&!reduce;
+  var touchUI=matchMedia('(hover:none)').matches;
+  function onResize(f){var w=innerWidth;addEventListener('resize',function(){if(!touchUI||innerWidth!==w){w=innerWidth;f()}})}
   var lenis=null;
   if(hasG){
     root.classList.add('fx');
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ignoreMobileResize:true});
     if(window.Lenis){
       try{
         lenis=new Lenis({duration:1.15});
@@ -1011,7 +1020,7 @@ html.lenis,html.lenis body{height:auto}
   bTurn.addEventListener('click',turn);
   bAgain.addEventListener('click',reset);
   $('backTop').addEventListener('click',function(e){e.preventDefault();go(0)});
-  addEventListener('resize',fit);fit();ui();
+  onResize(fit);fit();ui();
 
   /* ================= XÁC NHẬN THAM DỰ =================
      Dán link form (Google Form...) vào RSVP. Để trống thì nút không hiện.
@@ -1163,7 +1172,7 @@ html.lenis,html.lenis body{height:auto}
     var R=(cw/2)/Math.tan(Math.PI/N)+cw*.35;
     pcs.forEach(function(c,i){c.style.transform='rotateY('+(i*360/N)+'deg) translateZ('+R.toFixed(1)+'px)'});
   }
-  layoutRing();addEventListener('resize',layoutRing);
+  layoutRing();onResize(layoutRing);
   rw.addEventListener('pointerdown',function(e){down={x:e.clientX,o:dragOff}});
   addEventListener('pointermove',function(e){if(down){dragOff=down.o+(e.clientX-down.x)*.35}});
   addEventListener('pointerup',function(){down=null});addEventListener('pointercancel',function(){down=null});
