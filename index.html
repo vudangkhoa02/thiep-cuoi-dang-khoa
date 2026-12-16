@@ -286,14 +286,27 @@ html.lenis,html.lenis body{height:auto}
 
 /* --- album trượt ngang --- */
 .gal{background:var(--green-900);color:#fff;position:relative}
-.gal-pin{height:100vh;height:100dvh;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
-.fx .gal-pin{overflow:hidden}
-.gal-track{display:flex;align-items:center;gap:clamp(18px,3vw,44px);width:max-content;padding:0 max(8vw,var(--gr)) 0 max(8vw,var(--gl));will-change:transform}
+.gal-pin{display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;
+  scrollbar-width:none;overscroll-behavior-x:contain;padding:clamp(70px,12vh,130px) 0 clamp(90px,15vh,150px);cursor:grab}
+.gal-pin::-webkit-scrollbar{display:none}
+.gal-pin.drag{cursor:grabbing;scroll-snap-type:none}
+.gal-pin.drag .g{pointer-events:none}
+.g,.gal-end{scroll-snap-align:center}
+.gal-hint{display:inline-flex;align-items:center;gap:.6em;margin-top:1.4em;font:400 .68rem/1 var(--display);letter-spacing:.3em;text-transform:uppercase;color:var(--sage)}
+.gal-hint i{display:inline-block;font-style:normal;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
+.calm .gal-hint i{animation:none}
+.gal-nav{position:absolute;right:var(--gr);bottom:calc(env(safe-area-inset-bottom,0px) + 4vh + 14px);display:flex;gap:10px}
+.gal-nav button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(223,227,207,.4);background:transparent;color:#fff;font-size:1.1rem;cursor:pointer;transition:background .2s,opacity .2s}
+.gal-nav button:hover{background:rgba(223,227,207,.15)}
+.gal-nav button:disabled{opacity:.3;cursor:default}
+@media (hover:none){.gal-nav{display:none}}
+.gal-track{display:flex;align-items:center;gap:clamp(18px,3vw,44px);width:max-content;padding:0 max(8vw,var(--gr)) 0 max(8vw,var(--gl))}
 .gal-head{flex:none;width:min(78vw,420px);padding-right:clamp(8px,3vw,48px)}
 .gal-head .eyebrow{color:var(--sage)}
 .gal-head .h2{color:#fff}
 .gal-head .lead{color:#ddd6c4;font-family:var(--serif);font-style:italic;font-size:clamp(1.15rem,1.8vw,1.4rem);line-height:1.55}
-.g{flex:none;height:min(60vh,540px);aspect-ratio:2/3;margin:0;border-radius:5px;overflow:hidden;background:#2c4334;box-shadow:0 40px 60px -35px rgba(0,0,0,.8)}
+.g{flex:none;height:min(60vh,540px,110vw);aspect-ratio:2/3;margin:0;border-radius:5px;overflow:hidden;background:#2c4334;box-shadow:0 40px 60px -35px rgba(0,0,0,.8)}
 .g:nth-of-type(odd){transform:translateY(-4.5vh) rotate(-1.2deg)}
 .g:nth-of-type(even){transform:translateY(4.5vh) rotate(1.2deg)}
 .g img{display:block;width:118%;max-width:none;height:100%;margin-left:-9%;object-fit:cover;will-change:transform}
@@ -301,7 +314,6 @@ html.lenis,html.lenis body{height:auto}
 .gal-end small{display:block;margin-top:1em;font:300 .72rem/1 var(--display);letter-spacing:.35em;color:var(--sage);font-style:normal}
 .gal-bar{position:absolute;left:var(--gl);right:var(--gr);bottom:calc(env(safe-area-inset-bottom,0px) + 4vh);height:1px;background:rgba(223,227,207,.25)}
 .gal-bar i{position:absolute;inset:0;background:var(--areca);transform-origin:0 50%;transform:scaleX(0)}
-html:not(.fx) .gal-bar{display:none}
 
 /* --- thông tin --- */
 .count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,24px);margin:clamp(28px,5vw,56px) 0;text-align:center;border-block:1px solid rgba(95,125,90,.22);padding-block:clamp(20px,3.5vw,40px)}
@@ -691,6 +703,7 @@ html:not(.fx) .gal-bar{display:none}
         <div class="eyebrow">Album</div>
         <h2 class="h2">Những khung hình</h2>
         <p class="lead">Gặp được nhau là may mắn, còn đi cùng nhau là lựa chọn của mỗi ngày.</p>
+        <div class="gal-hint">Vuốt ngang xem ảnh <i>→</i></div>
       </div>
       <figure class="g"><img src="assets/p/00159.webp" alt="Ảnh cưới trong sảnh cổ điển"></figure>
       <figure class="g"><img src="assets/p/02125.webp" alt="Cô dâu trong rừng thông"></figure>
@@ -706,6 +719,7 @@ html:not(.fx) .gal-bar{display:none}
     </div>
   </div>
   <div class="gal-bar" aria-hidden="true"><i id="galProg"></i></div>
+  <div class="gal-nav"><button type="button" id="galPrev" aria-label="Ảnh trước">←</button><button type="button" id="galNext" aria-label="Ảnh sau">→</button></div>
 </section>
 
 <section class="sec alt">
@@ -878,7 +892,7 @@ html:not(.fx) .gal-bar{display:none}
         x=sx*Math.min(half+pw*.6,vw/2-pw*.42)+(row===0?sx*pw*.14:0);
         y=row*vh*.3;
       }else{
-        var top=i<3,col=(i%3)-1,sy=top?-1:1;
+        var top=i%2===0,col=Math.floor(i/2)-1,sy=top?-1:1;
         x=col*vw*.31;
         y=sy*Math.min(ch/2+ph*.42,vh/2-ph/2-(top?12:72))+(col===0?sy*ph*.07:0);
       }
@@ -1173,6 +1187,29 @@ html:not(.fx) .gal-bar{display:none}
   }
   if(!reduce)requestAnimationFrame(tickAll);
 
+  /* ================= album trượt ngang ================= */
+  (function(){
+    var gp=$('galPin'),bar=$('galProg'),prev=$('galPrev'),next=$('galNext'),imgs=[].slice.call(gp.querySelectorAll('.g img')),q=false;
+    function upd(){
+      q=false;var m=gp.scrollWidth-gp.clientWidth,x=gp.scrollLeft,p=m>0?x/m:0;
+      bar.style.transform='scaleX('+p.toFixed(4)+')';prev.disabled=x<4;next.disabled=x>m-4;
+      if(!reduce){var w=innerWidth;imgs.forEach(function(im){var r=im.parentNode.getBoundingClientRect();
+        if(r.right>-50&&r.left<w+50){var k=((r.left+r.width/2)/w-.5);im.style.transform='translateX('+(-k*12).toFixed(2)+'%)'}})}
+    }
+    function req(){if(!q){q=true;requestAnimationFrame(upd)}}
+    gp.addEventListener('scroll',req,{passive:true});addEventListener('resize',req);
+    function step(d){gp.scrollBy({left:d*Math.max(240,gp.clientWidth*.7),behavior:reduce?'auto':'smooth'})}
+    prev.addEventListener('click',function(){step(-1)});next.addEventListener('click',function(){step(1)});
+    /* kéo bằng chuột trên máy tính */
+    var sx=0,sl=0,mv=0,dn=false;
+    gp.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button!==0)return;dn=true;mv=0;sx=e.clientX;sl=gp.scrollLeft});
+    addEventListener('pointermove',function(e){if(!dn)return;var d=e.clientX-sx;if(Math.abs(d)>4){mv=1;gp.classList.add('drag')}if(mv){gp.scrollLeft=sl-d;e.preventDefault()}});
+    addEventListener('pointerup',function(){if(!dn)return;dn=false;gp.classList.remove('drag')});
+    gp.addEventListener('click',function(e){if(mv){e.stopPropagation();e.preventDefault();mv=0}},true);
+    gp.addEventListener('dragstart',function(e){e.preventDefault()});
+    upd();
+  })();
+
   /* ================= đếm ngược tới giờ khai tiệc của nhóm khách (giờ Việt Nam) ================= */
   var cd=$('cd'),chh=$('ch'),cm=$('cm'),cs=$('cs');
   function pad(n){return (n<10?'0':'')+n}
@@ -1197,14 +1234,6 @@ html:not(.fx) .gal-bar{display:none}
     var img=f.querySelector('img');
     gsap.fromTo(f,{clipPath:'inset(16% 14% 16% 14% round 6px)'},{clipPath:'inset(0% 0% 0% 0% round 6px)',ease:'none',scrollTrigger:{trigger:f,start:'top 92%',end:'top 38%',scrub:.6}});
     gsap.fromTo(img,{scale:1.25,yPercent:-6},{scale:1,yPercent:6,ease:'none',scrollTrigger:{trigger:f,start:'top bottom',end:'bottom top',scrub:true}});
-  });
-  /* album: ghim màn hình, cuộn dọc thành trượt ngang */
-  var track=$('track'),dist=function(){return Math.max(0,track.scrollWidth-innerWidth)};
-  var hz=gsap.to(track,{x:function(){return -dist()},ease:'none',
-    scrollTrigger:{trigger:'#gal',pin:true,start:'top top',end:function(){return '+='+dist()},scrub:.7,invalidateOnRefresh:true,anticipatePin:1,
-      onUpdate:function(s){$('galProg').style.transform='scaleX('+s.progress.toFixed(4)+')'}}});
-  gsap.utils.toArray('.g img').forEach(function(img){
-    gsap.fromTo(img,{xPercent:-7},{xPercent:7,ease:'none',scrollTrigger:{trigger:img.parentNode,containerAnimation:hz,start:'left right',end:'right left',scrub:true}});
   });
   /* số đếm ngược, đường thời gian, lời kết */
   gsap.from('#count b',{yPercent:60,opacity:0,duration:1.1,ease:'expo.out',stagger:.08,scrollTrigger:{trigger:'#count',start:'top 85%'}});
