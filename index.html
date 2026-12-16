@@ -459,6 +459,17 @@ html.lenis,html.lenis body{height:auto}
   .snd,.namebtn,.calmbtn{background:rgba(36,53,42,.82)}
 }
 
+/* phóng to thiệp (điện thoại) */
+.zhint{flex-basis:100%;text-align:center;font:400 .66rem/1 var(--display);letter-spacing:.26em;text-transform:uppercase;color:var(--green-700);margin-bottom:4px;animation:breathe 2.4s ease-in-out infinite}
+.zhint[hidden]{display:none}
+.cz{position:fixed;inset:0;z-index:50;background:rgba(24,34,27,.94);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;opacity:0;transition:opacity .3s ease}
+.cz.on{opacity:1}
+.cz-in{display:flex;flex-direction:column;align-items:center;gap:18px;padding:calc(env(safe-area-inset-top,0px) + 70px) 0 calc(env(safe-area-inset-bottom,0px) + 40px)}
+.czp{--cwv:min(94vw,520px);position:relative;width:var(--cwv);height:calc(var(--cwv)*1.418);border-radius:3px;overflow:hidden;box-shadow:0 30px 60px -25px rgba(0,0,0,.8);flex:none}
+.cz-x{position:fixed;z-index:2;top:calc(env(safe-area-inset-top,0px) + 14px);right:calc(env(safe-area-inset-right,0px) + 14px);width:46px;height:46px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.45);background:rgba(36,53,42,.85);color:#fff;font:300 1.5rem/1 var(--sans);cursor:pointer;padding:0;display:grid;place-items:center}
+.cz-cap{color:#ddd6c4;font:300 .68rem/1.6 var(--display);letter-spacing:.26em;text-transform:uppercase;text-align:center;padding:0 20px}
+
 /* nút xác nhận tham dự */
 .rsvp-row{justify-content:center;margin-top:30px}
 .closing .btn.rsvp{background:var(--areca);border-color:var(--areca);color:#fff;font-size:1rem;padding:1em 1.8em;letter-spacing:.06em;
@@ -602,6 +613,7 @@ html.lenis,html.lenis body{height:auto}
   <canvas id="fx" aria-hidden="true"></canvas>
   <div class="hint" id="hint">Chạm vào phong bì</div>
   <div class="bar" id="bar">
+   <div class="zhint" id="zhint" hidden>Chạm vào thiệp để phóng to</div>
    <button type="button" id="turn">Mở thiệp</button>
    <button type="button" class="ghost" id="again">Xem lại</button>
    <button type="button" class="rsvpb" id="rsvpBar" data-rsvp hidden>Xác nhận tham dự</button>
@@ -632,6 +644,10 @@ html.lenis,html.lenis body{height:auto}
   <div class="qr-acc"><span id="accNo">9192 8883 8666</span><button type="button" id="accCopy">Sao chép số tài khoản</button></div>
   <div class="np-msg" id="qrMsg" role="status"></div>
  </div>
+</div>
+<div class="cz" id="cz" hidden role="dialog" aria-modal="true" aria-label="Thiệp mời phóng to" data-lenis-prevent>
+  <button type="button" class="cz-x" id="czClose" aria-label="Đóng">×</button>
+  <div class="cz-in" id="czIn"></div>
 </div>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Xem ảnh cưới" data-lenis-prevent>
  <div class="lb-scroll" id="lbScroll"><img id="lbImg" alt="Ảnh cưới Đăng Khoa và Bích Thương" draggable="false"></div>
@@ -878,6 +894,7 @@ html.lenis,html.lenis body{height:auto}
     bar.classList.toggle('on',state==='view');
     intro.classList.toggle('opened',state!=='closed');
     bTurn.textContent=book.classList.contains('openc')?'Gập thiệp':'Mở thiệp';
+    $('zhint').hidden=!(state==='view'&&!isWide()&&book.classList.contains('openc'));
     stage.setAttribute('aria-label',state==='closed'?'Mở phong bì thiệp cưới Đăng Khoa và Bích Thương':'Thiệp cưới: chạm để mở hoặc gập thiệp');
   }
   function fit(){
@@ -988,6 +1005,27 @@ html.lenis,html.lenis body{height:auto}
     later(function(){fit();env.classList.add('view')},2450);
     later(function(){book.classList.add('openc');fit();state='view';ui()},3250);
   }
+  /* phóng to thiệp: chép 2 trang trong (đã điền tên khách, giờ theo nhóm) ra lớp phủ */
+  var cz=$('cz'),czIn=$('czIn'),czLast=null;
+  function openCz(){
+    czIn.innerHTML='';
+    ['#cover .panel.b .cardart','.greenp .panel.f .cardart'].forEach(function(q){
+      var src=document.querySelector(q);if(!src)return;
+      var box=document.createElement('div');box.className='czp';box.appendChild(src.cloneNode(true));czIn.appendChild(box);
+    });
+    var cap=document.createElement('div');cap.className='cz-cap';cap.textContent='Chạm ra ngoài hoặc nút × để đóng';czIn.appendChild(cap);
+    czLast=document.activeElement;cz.hidden=false;cz.scrollTop=0;
+    requestAnimationFrame(function(){requestAnimationFrame(function(){cz.classList.add('on')})});
+    if(lenis)lenis.stop();$('czClose').focus();
+  }
+  function closeCz(){
+    cz.classList.remove('on');if(lenis)lenis.start();
+    setTimeout(function(){cz.hidden=true;czIn.innerHTML=''},reduce?0:300);
+    if(czLast&&czLast.focus){try{czLast.focus()}catch(e){}}
+  }
+  $('czClose').addEventListener('click',closeCz);
+  cz.addEventListener('click',function(e){if(!e.target.closest('.czp'))closeCz()});
+  addEventListener('keydown',function(e){if(!cz.hidden&&e.key==='Escape')closeCz()});
   function turn(){if(state!=='view')return;book.classList.toggle('openc');fit();ui()}
   function reset(){
     timers.forEach(clearTimeout);timers=[];
@@ -1000,7 +1038,7 @@ html.lenis,html.lenis body{height:auto}
   }
   stage.addEventListener('click',function(e){
     if(state==='closed')openAll();
-    else if(state==='view'&&card.contains(e.target))turn();
+    else if(state==='view'&&card.contains(e.target)){if(!isWide()&&book.classList.contains('openc'))openCz();else turn()}
     else if(state==='view'){
       var hit=null;(document.elementsFromPoint(e.clientX,e.clientY)||[]).some(function(el){if(el.classList&&el.classList.contains('shot')){hit=el;return true}return false});
       if(hit)openLb(hit.querySelector('img'));
